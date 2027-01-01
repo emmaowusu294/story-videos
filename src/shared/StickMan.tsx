@@ -26,6 +26,7 @@ type Props = {
   frame?: number; // moves the end of the scarf
   wind?: number; // 0 is a calm scarf, 1 is a scarf flying behind him
   scarf?: boolean; // other people have no scarf
+  elbows?: 1 | -1; // -1 bends the elbows the normal way, 1 is for arms over the head
   holding?: ReactNode; // something in his near hand, such as the bucket
 };
 
@@ -38,6 +39,7 @@ export const StickMan: FC<Props> = ({
   frame = 0,
   wind = 0.3,
   scarf = true,
+  elbows = -1,
   holding,
 }) => {
   const shoulder = shoulderOf(pose);
@@ -50,7 +52,7 @@ export const StickMan: FC<Props> = ({
   const armStart = { x: shoulder.x, y: shoulder.y + 14 };
 
   const [nearArm, farArm] = pose.hands.map((hand) =>
-    findJoint(armStart, hand, BODY.arm, -1),
+    findJoint(armStart, hand, BODY.arm, elbows),
   );
   // The line is thick, so lift the feet by half of it to stand ON the ground.
   const [nearLeg, farLeg] = pose.feet.map((foot) =>

@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "remotion studio",
     "check": "tsc",
+    "brand": "node tools/brand.mjs",
     "render:bucket": "remotion render the-bucket out/the-bucket.mp4"
   },
   "dependencies": {

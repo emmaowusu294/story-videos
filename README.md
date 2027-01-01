@@ -68,6 +68,14 @@ npm run render:bucket
 
 The finished video is `out/the-bucket.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
 
+## Channel pictures
+
+```powershell
+npm run brand
+```
+
+This saves three profile pictures, the banner and a preview image in `out/brand/`.
+
 ## Add a new story
 
 1. Make a folder in `src/stories/`, for example `src/stories/kite/`.
@@ -85,9 +93,10 @@ To add quiet music, put a file in `public/music/` and set `music` in the script 
 | Folder | What is inside |
 |---|---|
 | `src/shared/` | The stick man, bucket, water, captions, camera and sounds. Every story can use them. |
+| `src/brand/` | The profile pictures and the banner for the channel. |
 | `src/stories/bucket/` | The script and the 16 scenes of "The Bucket". |
 | `voice/` | The Python code for the voice, the word times and the sounds. |
-| `tools/` | A small tool that saves still pictures. |
+| `tools/` | Small tools that save still pictures and the channel pictures. |
 | `public/fonts/` | The font and its licence. |
 | `out/` | Finished videos (not on GitHub). |
 
