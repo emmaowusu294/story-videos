@@ -2,9 +2,10 @@
 // He is already walking on a long road, with an empty bucket.
 import type { FC } from "react";
 import { pop } from "../../../shared/motion";
-import type { SceneProps } from "../../../shared/storyTypes";
+import { footsteps } from "../../../shared/Sounds";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, FONT, GROUND } from "../../../shared/theme";
-import { RoadWalk } from "../parts";
+import { roadCycle, RoadWalk } from "../parts";
 
 export const Scene01: FC<SceneProps> = ({ frame, at }) => {
   // A road sign comes into the picture when we hear "two hours".
@@ -21,3 +22,5 @@ export const Scene01: FC<SceneProps> = ({ frame, at }) => {
     </RoadWalk>
   );
 };
+
+export const sounds01: SceneSounds = ({ length }) => footsteps(roadCycle, 0, length);

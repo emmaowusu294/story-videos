@@ -5,7 +5,8 @@ import { move, pop, steady } from "../../../shared/motion";
 import { blend } from "../../../shared/pose";
 import { Floor, Moon, Sun } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import { drips } from "../../../shared/Sounds";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, FONT, GROUND } from "../../../shared/theme";
 import { Puddle } from "../../../shared/Water";
 import { Crate, LeakingBucket, MAN, sitting, Stool } from "../parts";
@@ -80,3 +81,6 @@ export const Scene06: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+export const sounds06: SceneSounds = ({ length }) =>
+  drips({ y: 1046, floor: GROUND, start: -60, every: 20 }, 0, length, 0.1);

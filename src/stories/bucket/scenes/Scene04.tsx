@@ -5,10 +5,14 @@ import { BigWord } from "../../../shared/BigWord";
 import { Camera } from "../../../shared/Camera";
 import { chance, move, pop } from "../../../shared/motion";
 import { Floor } from "../../../shared/Scenery";
-import type { SceneProps } from "../../../shared/storyTypes";
+import { footsteps } from "../../../shared/Sounds";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, GROUND } from "../../../shared/theme";
 import { Clock } from "../../../shared/props/Clock";
-import { RoadWalk } from "../parts";
+import { roadCycle, RoadWalk } from "../parts";
+
+// How fast he walks when he is in a hurry.
+const FAST = 1.9;
 
 export const Scene04: FC<SceneProps> = (props) => {
   const { frame, at } = props;
@@ -39,7 +43,7 @@ const Alarm: FC<SceneProps> = ({ frame, at }) => {
 
 // The same road, but much faster, with lines of wind.
 const FastWalk: FC<{ frame: number }> = ({ frame }) => (
-  <RoadWalk frame={frame} pace={1.9} level={0.75} leaking lean={14}>
+  <RoadWalk frame={frame} pace={FAST} level={0.75} leaking lean={14}>
     <g stroke={COLORS.line} strokeWidth={8} strokeLinecap="round" opacity={0.55}>
       {Array.from({ length: 7 }, (_, i) => {
         const x = 1250 - ((frame * 62 + chance(i) * 1700) % 1700);
@@ -60,3 +64,9 @@ const StillHalf: FC<SceneProps> = ({ frame, at, length }) => (
     <BigWord text="HALF" frame={frame} start={at(10)} y={690} color={COLORS.leak} size={270} />
   </Camera>
 );
+
+// Fast steps, and a thud when the big bucket lands.
+export const sounds04: SceneSounds = ({ at }) => [
+  ...footsteps((frame) => roadCycle(frame - at(6), FAST), at(6), at(9)),
+  { sound: "thud", frame: at(9) + 4, volume: 0.35 },
+];

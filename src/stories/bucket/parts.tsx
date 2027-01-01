@@ -21,6 +21,10 @@ export const HeldBucket: FC<ComponentProps<typeof Bucket>> = (props) => (
   </g>
 );
 
+// How many walk cycles he has done on the road.
+// It starts in the middle of a step, so he already walks in the first frame.
+export const roadCycle = (frame: number, pace = 0.95) => 0.12 + (frame / VIDEO.fps) * pace;
+
 // He walks on the long road. Used in scenes 1, 4 and 14.
 export const RoadWalk: FC<{
   frame: number;
@@ -32,8 +36,7 @@ export const RoadWalk: FC<{
   lean?: number;
   children?: ReactNode;
 }> = ({ frame, pace = 0.95, morning = false, level = 0, patch = 0, leaking = false, lean = 5, children }) => {
-  // Start in the middle of a step, so he already walks in the first frame.
-  const walked = (0.12 + (frame / VIDEO.fps) * pace) * WALK_CYCLE;
+  const walked = roadCycle(frame, pace) * WALK_CYCLE;
   const road = walked * MAN;
   const x = 480;
   // The bucket swings once for every step.

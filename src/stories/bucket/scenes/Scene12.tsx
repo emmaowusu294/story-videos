@@ -8,7 +8,8 @@ import { blend, standing, WALK_CYCLE, walking } from "../../../shared/pose";
 import type { Pose } from "../../../shared/pose";
 import { Hills, Road, Roadside } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import { footsteps } from "../../../shared/Sounds";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { GROUND, VIDEO } from "../../../shared/theme";
 import { Clock } from "../../../shared/props/Clock";
 import { HELD, HeldBucket, MAN } from "../parts";
@@ -26,13 +27,18 @@ const BENDING: Pose = {
   hands: [PUT_DOWN, { x: 20, y: -96 }],
 };
 
+// He walks slower and slower until he stops.
+const cycleAt = (frame: number, stop: number) => {
+  const t = Math.min(1, frame / stop);
+  const cycles = (stop / VIDEO.fps) * 0.95 * 0.62;
+  return 0.1 + cycles * (1 - (1 - t) ** 1.9);
+};
+
 export const Scene12: FC<SceneProps> = ({ frame, at, length }) => {
   const x = 440;
   // He walks slower and slower, and stops after "faster".
   const stop = at(7) + 8;
-  const t = Math.min(1, frame / stop);
-  const cycles = (stop / VIDEO.fps) * 0.95 * 0.62;
-  const walked = WALK_CYCLE * (0.1 + cycles * (1 - (1 - t) ** 1.9));
+  const walked = WALK_CYCLE * cycleAt(frame, stop);
   const road = walked * MAN;
 
   const bend = at(8) - 2;
@@ -75,3 +81,9 @@ export const Scene12: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// Slow steps, then the bucket touches the road. After that it is quiet.
+export const sounds12: SceneSounds = ({ at }) => [
+  ...footsteps((frame) => cycleAt(frame, at(7) + 8), 0, at(7) + 8),
+  { sound: "thud", frame: at(11) + 4, volume: 0.4 },
+];

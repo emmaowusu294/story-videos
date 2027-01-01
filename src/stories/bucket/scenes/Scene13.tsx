@@ -8,8 +8,9 @@ import { blend } from "../../../shared/pose";
 import type { Pose } from "../../../shared/pose";
 import { Hills, Road } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, GROUND } from "../../../shared/theme";
+import { Puddle, Splash } from "../../../shared/Water";
 
 export const Scene13: FC<SceneProps> = ({ frame, at, length }) => {
   const size = 1.95;
@@ -55,9 +56,12 @@ export const Scene13: FC<SceneProps> = ({ frame, at, length }) => {
     >
       <Hills distance={420} />
       <Road distance={40} />
+      {/* The last water runs out when the bucket turns over. */}
+      <Puddle x={835} y={GROUND + 14} width={move(frame, 9, 24, 0, 92)} />
+      <Splash x={800} y={GROUND - 20} frame={frame} start={9} count={12} power={0.7} />
       <g transform={`translate(${bucket} ${top - lift}) scale(${size})`}>
         <g transform={`rotate(${turn * 180} 0 ${middle})`}>
-          <Bucket hole={1 + 0.35 * Math.max(0, Math.sin((frame - at(2)) / 4)) * (1 - reach)} patch={pop(frame, closed - 1) > 0.05 ? Math.max(1, pop(frame, closed - 1)) : 0} handle={1 - turn * 1.35} />
+          <Bucket level={move(frame, 3, 12, 0.5, 0)} frame={frame} hole={1 + 0.35 * Math.max(0, Math.sin((frame - at(2)) / 4)) * (1 - reach)} patch={pop(frame, closed - 1) > 0.05 ? Math.max(1, pop(frame, closed - 1)) : 0} handle={1 - turn * 1.35} />
         </g>
       </g>
       <StickMan
@@ -79,3 +83,11 @@ export const Scene13: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// The last two drips. When the hole is closed, the drip is gone for good.
+export const sounds13: SceneSounds = ({ at }) => [
+  { sound: "pour", frame: 5, volume: 0.14, length: 22 },
+  { sound: "drip", frame: at(2), volume: 0.16 },
+  { sound: "drip", frame: at(3) + 14, volume: 0.16 },
+  { sound: "thud", frame: at(6) + 3, volume: 0.2 },
+];

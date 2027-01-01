@@ -29,13 +29,15 @@ export const CalendarPage: FC<{
   });
   const keep = `M ${-width / 2 - 20} ${top - 30} L ${-width / 2 - 20} ${edge} L ${points.join(" L ")} L ${width / 2 + 20} ${edge} L ${width / 2 + 20} ${top - 30} Z`;
   const band = height * 0.13;
+  // When the edge is above the page, only the last drops are left.
+  const gone = edge < top - height * 0.05;
 
   return (
     <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`}>
       <clipPath id={id}>
         <path d={keep} />
       </clipPath>
-      <g clipPath={melt > 0 ? `url(#${id})` : undefined}>
+      <g clipPath={melt > 0 ? `url(#${id})` : undefined} opacity={gone ? 0 : 1}>
         <rect x={-width / 2} y={top} width={width} height={height} rx={width * 0.08} fill={COLORS.line} />
         {/* The dark strip and the two rings at the top */}
         <path

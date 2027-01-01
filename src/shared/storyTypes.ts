@@ -18,6 +18,9 @@ export type StoryScript = {
   voice: string; // the Kokoro voice name
   speed: number; // 1 is normal, smaller is slower
   normalPause: number; // seconds of quiet after most scenes
+  // You can add quiet music. Put the file in public/music/ and write, for example:
+  // music: { file: "calm.mp3", volume: 0.08 }
+  music?: { file: string; volume: number };
   scenes: SceneScript[];
 };
 
@@ -43,5 +46,16 @@ export type SceneProps = {
 // "down" = the camera falls down, like a drop
 export type Move = "cut" | "side" | "down";
 
-// A scene plus the movement that leads INTO it.
-export type StoryScene = { draw: FC<SceneProps>; enter: Move };
+// One small sound inside a scene.
+export type SoundCue = {
+  sound: "drip" | "step-1" | "step-2" | "thud" | "pour";
+  frame: number; // when it starts, counted from the start of the scene
+  volume: number; // the voice is 1, so these stay small
+  length?: number; // only for long sounds, such as pouring: how many frames
+};
+
+// Lists the sounds of one scene.
+export type SceneSounds = (info: Omit<SceneProps, "frame">) => SoundCue[];
+
+// A scene, the movement that leads INTO it, and its sounds.
+export type StoryScene = { draw: FC<SceneProps>; enter: Move; sounds?: SceneSounds };

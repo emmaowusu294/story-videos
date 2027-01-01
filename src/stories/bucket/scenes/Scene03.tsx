@@ -7,7 +7,7 @@ import { blend, headOf, standing } from "../../../shared/pose";
 import type { Pose } from "../../../shared/pose";
 import { Hills, Road, Roadside } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, GROUND } from "../../../shared/theme";
 
 export const Scene03: FC<SceneProps> = ({ frame, at, length }) => {
@@ -55,3 +55,6 @@ export const Scene03: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// He stamps his foot while he points.
+export const sounds03: SceneSounds = ({ at }) => [{ sound: "thud", frame: at(2), volume: 0.25 }];

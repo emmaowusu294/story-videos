@@ -29,3 +29,6 @@ build/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Your own music, if you add any
+public/music/

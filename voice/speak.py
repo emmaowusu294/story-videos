@@ -23,10 +23,12 @@ def silence(seconds, sample_rate):
     return np.zeros(int(seconds * sample_rate), dtype=np.float32)
 
 
-def level(sound, target_db=-20.0):
-    # Make every voice equally loud. "RMS" is the average loudness of the sound.
+def level(sound, target_db=-16.0):
+    # Make every scene equally loud. "RMS" is the average loudness of the sound.
     rms = np.sqrt(np.mean(sound**2))
-    gain = 10 ** (target_db / 20) / rms
-    # Never let the loudest moment go above 0.95, or it would crackle.
-    gain = min(gain, 0.95 / np.max(np.abs(sound)))
-    return sound * gain
+    sound = sound * 10 ** (target_db / 20) / rms
+    # Press only the loudest moments down softly, so nothing crackles.
+    # Below 0.6 nothing changes. The result can never go above 0.95.
+    size = np.abs(sound)
+    soft = 0.6 + 0.35 * np.tanh((size - 0.6) / 0.35)
+    return np.where(size > 0.6, np.sign(sound) * soft, sound).astype(np.float32)

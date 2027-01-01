@@ -5,7 +5,7 @@ import { Camera } from "../../../shared/Camera";
 import { move, pop, sway } from "../../../shared/motion";
 import { Floor } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, GROUND } from "../../../shared/theme";
 import { Clock } from "../../../shared/props/Clock";
 import { Phone } from "../../../shared/props/Phone";
@@ -44,3 +44,9 @@ export const Scene07: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// Quiet drips first. Then the water pours out of the phone.
+export const sounds07: SceneSounds = ({ at, length }) => [
+  { sound: "drip", frame: 8, volume: 0.1 },
+  { sound: "pour", frame: at(4) + 8, volume: 0.1, length: length - at(4) - 2 },
+];

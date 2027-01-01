@@ -3,6 +3,7 @@ import { Audio } from "@remotion/media";
 import type { FC } from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Captions } from "./Captions";
+import { Sounds } from "./Sounds";
 import type { Move, SceneTiming, StoryScene, StoryScript } from "./storyTypes";
 import { COLORS, VIDEO } from "./theme";
 import { planScenes } from "./timing";
@@ -49,7 +50,7 @@ export const Story: FC<StoryProps & { script: StoryScript; scenes: StoryScene[] 
         const coming = enter === "cut" ? undefined : shift(enter, 1 - travel(local));
         const going = local >= length ? shift(leave, -travel(local - length)) : undefined;
         return (
-          <AbsoluteFill key={i} style={{ transform: going ?? coming }}>
+          <AbsoluteFill key={i} style={{ transform: going ?? coming, overflow: "hidden" }}>
             <Draw
               frame={local}
               length={length}
@@ -58,6 +59,23 @@ export const Story: FC<StoryProps & { script: StoryScript; scenes: StoryScene[] 
           </AbsoluteFill>
         );
       })}
+
+      {/* The small sounds */}
+      {plans.map(({ start, length, timing }, i) => (
+        <Sounds
+          key={i}
+          start={start}
+          cues={
+            scenes[i].sounds?.({
+              length,
+              at: (word) => Math.round(timing.words[word].start * VIDEO.fps),
+            }) ?? []
+          }
+        />
+      ))}
+
+      {/* Optional quiet music */}
+      {script.music ? <Audio src={staticFile(`music/${script.music.file}`)} volume={script.music.volume} loop /> : null}
 
       {/* The voice and the captions */}
       {plans.map(({ scene, timing, start, length }) => (

@@ -19,6 +19,9 @@ export const Drop: FC<{ x: number; y: number; size?: number; color?: string }> =
 // How many frames between two drops, and how fast they fall.
 const GRAVITY = 1.5;
 
+// The age of a drop (in frames) when it hits the floor. It grows for 7 frames first.
+export const landingAge = (y: number, floor: number) => 7 + Math.sqrt((2 * (floor - y)) / GRAVITY);
+
 // Drops that fall again and again from one place until they hit "floor".
 export const Drips: FC<{
   x: number;
@@ -30,7 +33,7 @@ export const Drips: FC<{
   every?: number; // frames between two drops
   size?: number;
 }> = ({ x, y, floor, frame, start = 0, stop = Infinity, every = 24, size = 1 }) => {
-  const fallTime = Math.sqrt((2 * (floor - y)) / GRAVITY);
+  const fallTime = landingAge(y, floor) - 7;
   const drops = [];
   const newest = Math.floor((frame - start) / every);
   // Only the newest few drops can still be in the air.

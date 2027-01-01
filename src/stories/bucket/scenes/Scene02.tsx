@@ -6,7 +6,7 @@ import { move, pop, steady } from "../../../shared/motion";
 import { blend, standing } from "../../../shared/pose";
 import { Floor, Hills, Road } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, GROUND } from "../../../shared/theme";
 import { Splash, Stream } from "../../../shared/Water";
 import { House, LOOKING_IN, MAN, rimOf } from "../parts";
@@ -73,3 +73,8 @@ const AtHome: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// Water runs until the quick cut to his door.
+export const sounds02: SceneSounds = ({ at }) => [
+  { sound: "pour", frame: 0, volume: 0.13, length: at(6) },
+];

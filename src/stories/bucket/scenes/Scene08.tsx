@@ -7,7 +7,8 @@ import { blend, standing } from "../../../shared/pose";
 import type { Pose } from "../../../shared/pose";
 import { Floor } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import { drips } from "../../../shared/Sounds";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, FONT, GROUND } from "../../../shared/theme";
 import { CalendarPage } from "../../../shared/props/CalendarPage";
 import { Coin } from "../../../shared/props/Coin";
@@ -110,3 +111,9 @@ const Checking: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// The drips go on quietly under the whole scene.
+export const sounds08: SceneSounds = ({ at, length }) => [
+  ...drips({ y: 950, floor: GROUND, start: 0, every: 22 }, 0, at(5), 0.1),
+  ...drips({ y: 1165, floor: GROUND + 14, start: -60, every: 34 }, at(5), length, 0.1),
+];

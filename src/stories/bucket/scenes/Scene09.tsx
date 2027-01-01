@@ -6,7 +6,8 @@ import { blend, standing } from "../../../shared/pose";
 import type { Pose } from "../../../shared/pose";
 import { Floor } from "../../../shared/Scenery";
 import { StickMan } from "../../../shared/StickMan";
-import type { SceneProps } from "../../../shared/storyTypes";
+import { drips } from "../../../shared/Sounds";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { GROUND } from "../../../shared/theme";
 import { CalendarPage } from "../../../shared/props/CalendarPage";
 import { SpeechBubble } from "../../../shared/props/SpeechBubble";
@@ -69,3 +70,9 @@ const LostSunday: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// A slow drip while he says yes. Faster drips when Sunday melts.
+export const sounds09: SceneSounds = ({ at, length }) => [
+  ...drips({ y: 900, floor: GROUND, start: 0, every: 32 }, 0, at(11), 0.08),
+  ...drips({ y: 900, floor: GROUND, start: at(11) - 18, every: 12 }, at(11), length, 0.1),
+];

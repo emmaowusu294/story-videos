@@ -5,7 +5,7 @@ import { BigWord } from "../../../shared/BigWord";
 import { Camera } from "../../../shared/Camera";
 import { chance, move, pop } from "../../../shared/motion";
 import { Floor } from "../../../shared/Scenery";
-import type { SceneProps } from "../../../shared/storyTypes";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { COLORS, GROUND } from "../../../shared/theme";
 import { CalendarPage } from "../../../shared/props/CalendarPage";
 import { Puddle } from "../../../shared/Water";
@@ -51,3 +51,11 @@ export const Scene11: FC<SceneProps> = ({ frame, at, length }) => {
     </Camera>
   );
 };
+
+// The 15 days run away as water.
+export const sounds11: SceneSounds = ({ at, length }) => [
+  { sound: "drip", frame: at(1), volume: 0.1 },
+  { sound: "drip", frame: at(4), volume: 0.1 },
+  { sound: "thud", frame: at(6), volume: 0.25 },
+  { sound: "pour", frame: at(8), volume: 0.1, length: length - at(8) + 10 },
+];

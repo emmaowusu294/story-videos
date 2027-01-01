@@ -3,12 +3,14 @@
 import type { FC } from "react";
 import { Camera } from "../../../shared/Camera";
 import { move, sway } from "../../../shared/motion";
-import type { SceneProps } from "../../../shared/storyTypes";
+import type { SceneProps, SceneSounds } from "../../../shared/storyTypes";
 import { Drop, Rings, Splash } from "../../../shared/Water";
+
+const FALL = 17; // frames in the air
 
 export const Scene10: FC<SceneProps> = ({ frame, at }) => {
   const falls = at(6); // it falls when we hear "leak"
-  const time = 17; // frames in the air
+  const time = FALL;
   const t = Math.max(0, (frame - falls) / time);
   const from = 560;
   const floor = 1110;
@@ -23,3 +25,6 @@ export const Scene10: FC<SceneProps> = ({ frame, at }) => {
     </Camera>
   );
 };
+
+// One single drop. It is the only sound here, so it can be louder.
+export const sounds10: SceneSounds = ({ at }) => [{ sound: "drip", frame: at(6) + FALL, volume: 0.4 }];
