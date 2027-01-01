@@ -91,15 +91,13 @@ To add quiet music, put a file in `public/music/` and set `music` in the script 
 | `public/fonts/` | The font and its licence. |
 | `out/` | Finished videos (not on GitHub). |
 
-## Licence
+## Copyright
 
-The **code** in this repository uses the [MIT licence](LICENSE). You may use, change and share it.
-
-The **story scripts and the videos are not covered** by the MIT licence. They belong to me, [emmaowusu294](https://github.com/emmaowusu294), and all rights are reserved. This means the story words in each `src/stories/*/script.ts` file, the finished videos, and pictures taken from them. Please do not copy or post them without asking me. Use the code to tell your own story instead.
+The code, the story scripts and the videos belong to me, [emmaowusu294](https://github.com/emmaowusu294). All rights are reserved. Please ask me before you use them.
 
 ## Licences of the tools
 
-These tools and the font have their own licences. The MIT licence above does not change them.
+These tools and the font are made by other people and have their own licences.
 
 | Tool | Licence |
 |---|---|
