@@ -9,6 +9,7 @@
     "dev": "remotion studio",
     "check": "tsc",
     "brand": "node tools/brand.mjs",
+    "cover": "node tools/cover.mjs",
     "render:bucket": "remotion render the-bucket out/the-bucket.mp4",
     "render:intro": "remotion render intro out/intro.mp4"
   },

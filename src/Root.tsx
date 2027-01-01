@@ -4,6 +4,9 @@ import { Composition, Still } from "remotion";
 import { Avatar } from "./brand/Avatar";
 import { Banner } from "./brand/Banner";
 import { Preview } from "./brand/Preview";
+import { CoverPreview } from "./CoverPreview";
+import { covers } from "./covers";
+import { Cover, COVER } from "./shared/Cover";
 import "./shared/font";
 import { VIDEO } from "./shared/theme";
 import { loadTimings, totalLength } from "./shared/timing";
@@ -41,6 +44,13 @@ export const Root = () => (
         return { props: { timings }, durationInFrames: totalLength(intro, timings) };
       }}
     />
+
+    {/* The covers. Save one with: npm run cover intro */}
+    {Object.entries(covers).map(([name, cover]) => (
+      <Still key={name} id={`cover-${name}`} component={() => <Cover cover={cover} />} width={COVER.width} height={COVER.height} />
+    ))}
+    <Still id="covers-preview" component={CoverPreview} width={3332} height={1720} defaultProps={{ pictures: [] as string[] }} />
+    <Still id="covers-preview-small" component={CoverPreview} width={384} height={180} defaultProps={{ pictures: [] as string[], small: true }} />
 
     {/* Pictures for the channel. Save them with: npm run brand */}
     <Still id="profile-front" component={Avatar} width={1080} height={1080} defaultProps={{ look: "front" as const }} />

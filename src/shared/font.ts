@@ -10,7 +10,8 @@ const font = new FontFace(
   `url("${staticFile("fonts/Poppins-ExtraBold.ttf")}") format("truetype")`,
 );
 
-font.load().then(() => {
+// Other files can wait for this, too. The covers need the font to measure the title.
+export const fontReady = font.load().then(() => {
   document.fonts.add(font);
   continueRender(waiting);
 });

@@ -84,6 +84,16 @@ npm run brand
 
 This saves three profile pictures, the banner and a preview image in `out/brand/`.
 
+## Covers
+
+```powershell
+npm run cover intro
+```
+
+This saves the cover of one story in `out/covers/` (1080 x 1920). Write `all` instead of a name to save every cover and a preview of the TikTok grid.
+
+To add a cover, copy `src/stories/intro/cover.tsx` to your story folder, draw a new big picture, and add one line in `src/covers.ts`. The title, the glow and the question mark come from `src/shared/Cover.tsx`.
+
 ## Add a new story
 
 1. Make a folder in `src/stories/`, for example `src/stories/kite/`.
