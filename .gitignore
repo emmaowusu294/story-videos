@@ -1,0 +1,31 @@
+# Packages that "npm install" downloads again
+node_modules/
+
+# Python virtual environment and cache
+.venv/
+__pycache__/
+*.pyc
+
+# AI model files (big, downloaded by voice/download_models.py)
+voice/models/
+
+# Voice files that the Python code makes again
+voice/samples/
+public/audio/
+
+# Finished videos and test pictures
+out/
+
+# Remotion and TypeScript temporary files
+.remotion/
+build/
+*.tsbuildinfo
+
+# Private settings and computer junk
+.env
+.env.*
+.claude/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

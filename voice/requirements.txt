@@ -1,0 +1,7 @@
+# The Python packages for the voice and the caption timing.
+kokoro-onnx==0.7.0
+faster-whisper==1.2.1
+soundfile==0.14.0
+numpy==2.6.0
+# faster-whisper 1.2.1 stops with an error on av 19, so we stay on version 16.
+av==16.1.0
