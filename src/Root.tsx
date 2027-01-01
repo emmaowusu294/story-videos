@@ -1,31 +1,23 @@
 // The list of all videos in this project. Each story gets one <Composition>.
-import { AbsoluteFill, Composition } from "remotion";
+import { Composition } from "remotion";
 import "./shared/font";
-import { COLORS, FONT, VIDEO } from "./shared/theme";
-
-// A simple card, only to prove that the setup works. The real scenes replace it.
-const SetupCard = () => (
-  <AbsoluteFill
-    style={{
-      background: COLORS.background,
-      color: COLORS.line,
-      fontFamily: FONT,
-      fontSize: 120,
-      alignItems: "center",
-      justifyContent: "center",
-    }}
-  >
-    The Bucket
-  </AbsoluteFill>
-);
+import { VIDEO } from "./shared/theme";
+import { loadTimings, totalLength } from "./shared/timing";
+import { BucketStory } from "./stories/bucket";
+import { script as bucket } from "./stories/bucket/script";
 
 export const Root = () => (
   <Composition
     id="the-bucket"
-    component={SetupCard}
+    component={BucketStory}
     width={VIDEO.width}
     height={VIDEO.height}
     fps={VIDEO.fps}
-    durationInFrames={30}
+    durationInFrames={1} // replaced below: the voice decides the real length
+    defaultProps={{ timings: [] }}
+    calculateMetadata={async () => {
+      const timings = await loadTimings(bucket.slug);
+      return { props: { timings }, durationInFrames: totalLength(bucket, timings) };
+    }}
   />
 );
