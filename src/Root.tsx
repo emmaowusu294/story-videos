@@ -9,6 +9,8 @@ import { VIDEO } from "./shared/theme";
 import { loadTimings, totalLength } from "./shared/timing";
 import { BucketStory } from "./stories/bucket";
 import { script as bucket } from "./stories/bucket/script";
+import { IntroStory } from "./stories/intro";
+import { script as intro } from "./stories/intro/script";
 
 export const Root = () => (
   <>
@@ -23,6 +25,20 @@ export const Root = () => (
       calculateMetadata={async () => {
         const timings = await loadTimings(bucket.slug);
         return { props: { timings }, durationInFrames: totalLength(bucket, timings) };
+      }}
+    />
+
+    <Composition
+      id="intro"
+      component={IntroStory}
+      width={VIDEO.width}
+      height={VIDEO.height}
+      fps={VIDEO.fps}
+      durationInFrames={1} // replaced below, like in The Bucket
+      defaultProps={{ timings: [] }}
+      calculateMetadata={async () => {
+        const timings = await loadTimings(intro.slug);
+        return { props: { timings }, durationInFrames: totalLength(intro, timings) };
       }}
     />
 

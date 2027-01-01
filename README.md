@@ -8,12 +8,15 @@ Everything is free and runs on your own computer. There are no paid services and
 
 **The first video: "The Bucket".** A man carries water home every day, but the bucket is always half empty. He blames the road. He never looks down.
 
+**"Intro".** The first video on the channel. It is fast, and every cut lands on a beat of the music.
+
 ## How it works
 
 1. Each story has one script file with all the words and settings.
 2. Python reads the script and makes the voice with Kokoro, one sound file per scene.
 3. faster-whisper finds the time of every spoken word, for the captions.
-4. Remotion draws the scenes as SVG and saves the video. The voice decides how long each scene is.
+4. Python can also make the music. It puts the key words on a beat and turns the music down while the voice speaks.
+5. Remotion draws the scenes as SVG and saves the video. The voice decides how long each scene is.
 
 ## What you need
 
@@ -40,8 +43,12 @@ voice/.venv/Scripts/python voice/download_models.py
 # Make the voice and the word times for "The Bucket"
 voice/.venv/Scripts/python voice/make_voice.py bucket
 
-# Make the drip, steps, pour and thud sounds
+# Make all the sound effects
 voice/.venv/Scripts/python voice/make_sounds.py
+
+# Make the voice for "Intro", and then its music (in this order)
+voice/.venv/Scripts/python voice/make_voice.py intro
+voice/.venv/Scripts/python music/make_music.py intro
 ```
 
 The first time you make a voice, faster-whisper also downloads its own small model (about 150 MB).
@@ -64,9 +71,10 @@ node tools/stills.mjs the-bucket bucket
 
 ```powershell
 npm run render:bucket
+npm run render:intro
 ```
 
-The finished video is `out/the-bucket.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
+The finished videos are `out/the-bucket.mp4` and `out/intro.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
 
 ## Channel pictures
 
@@ -88,17 +96,41 @@ This saves three profile pictures, the banner and a preview image in `out/brand/
 
 To add quiet music, put a file in `public/music/` and set `music` in the script file.
 
+## Music made with code
+
+There are three beats in `music/beats.py`: A (quirky hip-hop), B (dark and sneaky) and C (high energy). To listen to them:
+
+```powershell
+voice/.venv/Scripts/python music/make_samples.py
+```
+
+To use one in a story, look at `src/stories/intro/script.ts`:
+
+- `bpm` is the speed of the music. Every scene then starts on a beat.
+- `onBeat` lists the words that must land on a beat.
+- `music.moods` says how strong the music is in every bar, for example `more`, `quiet` or `drop`.
+- `music.stops` are moments of silence.
+
+Make the voice first, then run `music/make_music.py` with the name of the story.
+
 ## Folders
 
 | Folder | What is inside |
 |---|---|
 | `src/shared/` | The stick man, bucket, water, captions, camera and sounds. Every story can use them. |
+| `src/shared/effects/` | Camera shake, zoom punch, whip pan, impact ring, particles and big slamming words. |
 | `src/brand/` | The profile pictures and the banner for the channel. |
 | `src/stories/bucket/` | The script and the 16 scenes of "The Bucket". |
+| `src/stories/intro/` | The script and the 6 scenes of "Intro". |
+| `music/` | The beat maker: instruments, mixer and the three beats. |
 | `voice/` | The Python code for the voice, the word times and the sounds. |
 | `tools/` | Small tools that save still pictures and the channel pictures. |
 | `public/fonts/` | The font and its licence. |
 | `out/` | Finished videos (not on GitHub). |
+
+## Outside sounds
+
+There are none. All the music and sound effects are made by the code in `music/` and `voice/make_sounds.py`. If a sound from another person is added later, its name, link and licence will be listed here.
 
 ## Copyright
 

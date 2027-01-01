@@ -7,6 +7,7 @@ import sys
 
 import soundfile as sf
 
+from on_beat import speak_on_beat
 from read_script import read_script
 from settings import PROJECT_DIR
 from speak import level, load_kokoro, speak
@@ -20,6 +21,20 @@ def main():
     script = read_script(story)
     folder = PROJECT_DIR / "public" / "audio" / story
     folder.mkdir(parents=True, exist_ok=True)
+
+    # A story with music puts its words on the beat. That has its own file: on_beat.py
+    if "bpm" in script and not only_times:
+        kokoro, whisper = load_kokoro(), load_whisper()
+        scenes = []
+        for scene in script["scenes"]:
+            name = f"scene-{scene['id']:02d}.wav"
+            words, matched, duration = speak_on_beat(
+                kokoro, whisper, scene, script, folder / name, sf.write
+            )
+            scenes.append({"id": scene["id"], "file": name, "duration": duration, "words": words})
+            print(f"Scene {scene['id']}: {duration:.2f}s, {matched}/{len(words)} words matched")
+        save_times(folder, scenes)
+        return
 
     # Step 1: speak every scene (or only measure the files we already have).
     kokoro = None if only_times else load_kokoro()
@@ -42,6 +57,10 @@ def main():
         timing["words"] = words
         print(f"Scene {scene['id']}: {timing['duration']:.2f}s, {matched}/{len(words)} words matched")
 
+    save_times(folder, scenes)
+
+
+def save_times(folder, scenes):
     (folder / "timings.json").write_text(json.dumps(scenes, indent=2), encoding="utf-8")
     print(f"Voice total: {sum(s['duration'] for s in scenes):.1f} seconds")
 

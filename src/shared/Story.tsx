@@ -6,6 +6,7 @@ import { Captions } from "./Captions";
 import { Sounds } from "./Sounds";
 import type { Move, SceneTiming, StoryScene, StoryScript } from "./storyTypes";
 import { COLORS, VIDEO } from "./theme";
+import { blurFor, WHIP, WhipBlurs, whipShift } from "./effects/WhipPan";
 import { planScenes } from "./timing";
 
 // How many frames the camera needs to travel to the next scene.
@@ -38,14 +39,27 @@ export const Story: FC<StoryProps & { script: StoryScript; scenes: StoryScene[] 
 
   return (
     <AbsoluteFill style={{ background: COLORS.background, overflow: "hidden" }}>
+      <WhipBlurs />
+
       {/* The pictures */}
       {plans.map(({ start, length, timing }, i) => {
         const { draw: Draw, enter } = scenes[i];
         const leave = scenes[i + 1]?.enter ?? "cut";
         const local = frame - start;
         // A scene stays a little longer when the camera slides away from it.
-        const extra = leave === "cut" ? 0 : TRAVEL;
+        const extra = leave === "cut" ? 0 : leave === "whip" ? WHIP : TRAVEL;
         if (local < 0 || local >= length + extra) return null;
+
+        // The whip pan has its own movement and a motion blur.
+        if ((enter === "whip" && local < WHIP) || (leave === "whip" && local >= length)) {
+          const left = local >= length;
+          const age = left ? local - length : local;
+          return (
+            <AbsoluteFill key={i} style={{ transform: `translateX(${whipShift(age, left)}px)`, filter: blurFor(age) }}>
+              <Draw frame={local} length={length} at={(word) => Math.round(timing.words[word].start * VIDEO.fps)} />
+            </AbsoluteFill>
+          );
+        }
 
         const coming = enter === "cut" ? undefined : shift(enter, 1 - travel(local));
         const going = local >= length ? shift(leave, -travel(local - length)) : undefined;
@@ -80,7 +94,7 @@ export const Story: FC<StoryProps & { script: StoryScript; scenes: StoryScene[] 
       {/* The voice and the captions */}
       {plans.map(({ scene, timing, start, length }) => (
         <Sequence key={scene.id} from={start} durationInFrames={length} name={`Scene ${scene.id}`}>
-          <Audio src={staticFile(`audio/${script.slug}/${timing.file}`)} />
+          <Audio src={staticFile(`audio/${script.slug}/${timing.file}`)} volume={script.voiceVolume ?? 1} />
           <Captions scene={scene} words={timing.words} frame={frame - start} />
         </Sequence>
       ))}

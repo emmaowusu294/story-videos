@@ -9,8 +9,20 @@ import { COLORS } from "../shared/theme";
 
 type Props = { x: number; y: number; size: number };
 
+// A lamp on a long cable. Its light falls down to the floor.
+export const Lamp: FC<{ x: number; y: number; lampY: number }> = ({ x, y, lampY }) => (
+  <g>
+    {/* The light falls in a soft cone. */}
+    <path d={`M ${x - 16} ${lampY + 14} L ${x - 92} ${y - 5} H ${x + 92} L ${x + 16} ${lampY + 14} Z`} fill={COLORS.morning} opacity={0.17} />
+    {/* The lamp hangs on a thin cable. */}
+    <path d={`M ${x} ${Math.min(-20, lampY - 600)} V ${lampY}`} stroke={COLORS.quiet} strokeWidth={4} />
+    <path d={`M ${x - 12} ${lampY - 8} H ${x + 12} L ${x + 25} ${lampY + 14} H ${x - 25} Z`} fill={COLORS.line} stroke={COLORS.line} strokeWidth={5} strokeLinejoin="round" />
+  </g>
+);
+
 // He ducks and covers his head, because a small spotlight shines on him.
-export const HidingPerson: FC<Props & { lampY: number }> = ({ x, y, size, lampY }) => {
+// "lamp" can be turned off, for a scene that draws the lamp itself.
+export const HidingPerson: FC<Props & { lampY: number; lamp?: boolean }> = ({ x, y, size, lampY, lamp = true }) => {
   const pose: Pose = {
     hip: { x: -22, y: -132 },
     lean: 20,
@@ -27,15 +39,24 @@ export const HidingPerson: FC<Props & { lampY: number }> = ({ x, y, size, lampY 
   const light = x + 62 * size; // the light is right above his head
   return (
     <g>
-      {/* The light falls in a soft cone. */}
-      <path d={`M ${light - 16} ${lampY + 14} L ${light - 92} ${y - 5} H ${light + 92} L ${light + 16} ${lampY + 14} Z`} fill={COLORS.morning} opacity={0.17} />
-      {/* The lamp hangs on a thin cable. */}
-      <path d={`M ${light} -20 V ${lampY}`} stroke={COLORS.quiet} strokeWidth={4} />
-      <path d={`M ${light - 12} ${lampY - 8} H ${light + 12} L ${light + 25} ${lampY + 14} H ${light - 25} Z`} fill={COLORS.line} stroke={COLORS.line} strokeWidth={5} strokeLinejoin="round" />
+      {lamp ? <Lamp x={light} y={y} lampY={lampY} /> : null}
       <StickMan pose={pose} x={x} y={y} size={size} scarf={false} elbows={1} />
     </g>
   );
 };
+
+// An umbrella. (0, 0) is the hand that holds it.
+export const Umbrella: FC = () => (
+  <g stroke={COLORS.line} strokeLinecap="round" strokeLinejoin="round">
+    {/* Handle and roof. The roof has three soft waves at the bottom. */}
+    <path d="M 0 26 V -232" strokeWidth={9} />
+    <path
+      d="M -164 -178 C -142 -286 118 -286 140 -178 Q 89 -202 39 -178 Q -12 -202 -63 -178 Q -113 -202 -164 -178 Z"
+      fill={COLORS.quiet}
+      strokeWidth={11}
+    />
+  </g>
+);
 
 // This person holds an umbrella, but it is not raining.
 export const UmbrellaPerson: FC<Props> = ({ x, y, size }) => {
@@ -43,14 +64,8 @@ export const UmbrellaPerson: FC<Props> = ({ x, y, size }) => {
   const hand = { x: 72, y: -288 };
   return (
     <g>
-      <g transform={`translate(${x} ${y}) scale(${size})`} stroke={COLORS.line} strokeLinecap="round" strokeLinejoin="round">
-        {/* Handle and roof. The roof has three soft waves at the bottom. */}
-        <path d={`M ${hand.x} ${hand.y + 26} V -520`} strokeWidth={9} />
-        <path
-          d="M -92 -466 C -70 -574 190 -574 212 -466 Q 161 -490 111 -466 Q 60 -490 9 -466 Q -41 -490 -92 -466 Z"
-          fill={COLORS.quiet}
-          strokeWidth={11}
-        />
+      <g transform={`translate(${x} ${y}) scale(${size}) translate(${hand.x} ${hand.y})`}>
+        <Umbrella />
       </g>
       <StickMan pose={{ ...calm, hands: [hand, hangingHand(shoulderOf(calm), -9)] }} x={x} y={y} size={size} scarf={false} />
     </g>
@@ -58,8 +73,9 @@ export const UmbrellaPerson: FC<Props> = ({ x, y, size }) => {
 };
 
 // He walks, but he only sees his phone.
-export const PhonePerson: FC<Props> = ({ x, y, size }) => {
-  const step = walking(WALK_CYCLE * 0.06, { carrying: false, lean: 8, head: 24 });
+// "walked" is how far he has walked.
+export const PhonePerson: FC<Props & { walked?: number }> = ({ x, y, size, walked = 0 }) => {
+  const step = walking(WALK_CYCLE * 0.06 + walked, { carrying: false, lean: 8, head: 24 });
   const hand = { x: 112, y: -244 };
   return (
     <g>

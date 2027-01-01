@@ -16,7 +16,8 @@ def load_whisper():
 
 def simple(word):
     # "Bucket." and "bucket" should count as the same word.
-    return re.sub(r"[^a-z0-9]", "", word.lower())
+    word = re.sub(r"[^a-z0-9]", "", word.lower())
+    return "ok" if word == "okay" else word  # two spellings of the same word
 
 
 def find_word_times(whisper, sound_file, text, duration):

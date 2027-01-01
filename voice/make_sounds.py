@@ -1,4 +1,6 @@
-# Makes the simple sounds with maths: drip, two footsteps, pour and thud.
+# Makes the simple sounds with maths: drip, two footsteps, pour, thud,
+# whoosh, key taps, swipe, pop, a heavy slam
+# and a fridge door.
 # No recordings are used. Run it with:  python voice/make_sounds.py
 import numpy as np
 import soundfile as sf
@@ -65,6 +67,71 @@ def pour():
     return sound
 
 
+def whoosh():
+    # Air that rushes past: the noise gets brighter and louder, then falls again.
+    seconds = 0.42
+    t = clock(seconds)
+    sound = np.zeros(len(t))
+    for i, (low, high) in enumerate([(200, 600), (600, 1500), (1500, 3600)]):
+        # The bright bands come in the middle, when the camera is fastest.
+        sound += noise(seconds, low, high) * np.exp(-(((t - 0.15) / (0.1 - i * 0.02)) ** 2)) * (1 - i * 0.22)
+    return sound
+
+
+def key_tap(hz):
+    # A finger on a phone: a tiny click and a small hollow bump.
+    t = clock(0.06)
+    return 0.7 * noise(0.06, 1800, 6500) * np.exp(-t / 0.003) + 0.6 * np.sin(2 * np.pi * hz * t) * np.exp(-t / 0.008)
+
+
+def swipe():
+    # Like a hand that sweeps everything off a table. It falls from high to low.
+    seconds = 0.3
+    t = clock(seconds)
+    sound = np.zeros(len(t))
+    for i, (low, high) in enumerate([(3200, 7000), (1500, 3200), (600, 1500)]):
+        sound += noise(seconds, low, high) * np.exp(-(((t - 0.05 - i * 0.055) / 0.045) ** 2))
+    return sound
+
+
+def pop():
+    # A bubble: the pitch jumps up very fast.
+    t = clock(0.12)
+    hz = 380 + 900 * np.minimum(t / 0.035, 1)
+    return np.sin(2 * np.pi * np.cumsum(hz) / RATE) * np.exp(-t / 0.022)
+
+
+def slam():
+    # Something very heavy lands. The middle tones let a phone speaker play it too.
+    t = clock(0.75)
+    deep = tone(190, 44, 0.75, 0.16)
+    body = tone(420, 120, 0.75, 0.05)
+    dust = noise(0.75, 150, 2200) * np.exp(-t / 0.035)
+    return np.tanh(2.2 * (deep + 0.6 * body + 0.5 * dust))
+
+
+def fridge_open():
+    # The rubber seal lets go ("pff"), and then the bottles shake a little.
+    t = clock(0.3)
+    seal = noise(0.3, 250, 1600) * np.exp(-t / 0.03) + 0.8 * tone(210, 120, 0.3, 0.03)
+    glass = np.zeros(len(t))
+    for delay, hz in [(0.07, 2450), (0.1, 3120), (0.15, 2700)]:
+        late = np.maximum(t - delay, 0)
+        glass += np.sin(2 * np.pi * hz * late) * np.exp(-late / 0.022) * (t > delay)
+    return seal + 0.13 * glass
+
+
+def fridge_close():
+    # A heavy door with a soft edge: a low bump, then the seal and the bottles.
+    t = clock(0.35)
+    bump = tone(200, 82, 0.35, 0.05) + 0.6 * noise(0.35, 120, 900) * np.exp(-t / 0.025)
+    glass = np.zeros(len(t))
+    for delay, hz in [(0.02, 2600), (0.06, 3300), (0.09, 2380)]:
+        late = np.maximum(t - delay, 0)
+        glass += np.sin(2 * np.pi * hz * late) * np.exp(-late / 0.025) * (t > delay)
+    return np.tanh(1.6 * bump) + 0.14 * glass
+
+
 def save(name, sound):
     sound = sound / np.max(np.abs(sound)) * 0.8
     # Very short fades at both ends, so there are no clicks.
@@ -81,4 +148,13 @@ if __name__ == "__main__":
     save("step-2", footstep(98))
     save("thud", thud())
     save("pour", pour())
+    save("whoosh", whoosh())
+    save("key-1", key_tap(620))
+    save("key-2", key_tap(760))
+    save("key-3", key_tap(540))
+    save("swipe", swipe())
+    save("pop", pop())
+    save("slam", slam())
+    save("fridge-open", fridge_open())
+    save("fridge-close", fridge_close())
     print("The sounds are ready.")
