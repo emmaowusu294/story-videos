@@ -1,6 +1,7 @@
 // "The Bucket": all the words and settings for this story.
 // The animation AND the Python voice code both read this file,
 // so this is the only place where the words are written.
+// The story words are not covered by the MIT licence. See the README.
 import type { StoryScript } from "../../shared/storyTypes";
 
 export const script: StoryScript = {

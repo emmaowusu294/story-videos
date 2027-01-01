@@ -1,0 +1,111 @@
+# Story videos
+
+Short vertical story videos for TikTok, made with code. A stick man tells the story, an AI voice speaks, and the words appear on screen in time with the voice.
+
+Everything is free and runs on your own computer. There are no paid services and no API keys.
+
+<img src="docs/the-bucket.png" alt="A bucket full of blue water with an orange hole near the bottom" width="270">
+
+**The first video: "The Bucket".** A man carries water home every day, but the bucket is always half empty. He blames the road. He never looks down.
+
+## How it works
+
+1. Each story has one script file with all the words and settings.
+2. Python reads the script and makes the voice with Kokoro, one sound file per scene.
+3. faster-whisper finds the time of every spoken word, for the captions.
+4. Remotion draws the scenes as SVG and saves the video. The voice decides how long each scene is.
+
+## What you need
+
+- [Node.js](https://nodejs.org) 24 or newer (Python also uses it to read the script file)
+- [Python](https://www.python.org) 3.10 to 3.14
+- About 1 GB of free space for the packages and the AI models
+
+## Set up
+
+These commands are for Windows PowerShell. On Mac or Linux, write `voice/.venv/bin/python` instead of `voice/.venv/Scripts/python`.
+
+```powershell
+npm install
+python -m venv voice/.venv
+voice/.venv/Scripts/python -m pip install -r voice/requirements.txt
+```
+
+The AI models and the sound files are not in this repository. Download and make them like this:
+
+```powershell
+# Download the Kokoro voice model (about 350 MB, only once)
+voice/.venv/Scripts/python voice/download_models.py
+
+# Make the voice and the word times for "The Bucket"
+voice/.venv/Scripts/python voice/make_voice.py bucket
+
+# Make the drip, steps, pour and thud sounds
+voice/.venv/Scripts/python voice/make_sounds.py
+```
+
+The first time you make a voice, faster-whisper also downloads its own small model (about 150 MB).
+
+## Preview
+
+```powershell
+npm run dev
+```
+
+This opens Remotion Studio in your browser. You can play the video and jump to any moment.
+
+To save one still picture from each scene in `out/stills/`:
+
+```powershell
+node tools/stills.mjs the-bucket bucket
+```
+
+## Render
+
+```powershell
+npm run render:bucket
+```
+
+The finished video is `out/the-bucket.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
+
+## Add a new story
+
+1. Make a folder in `src/stories/`, for example `src/stories/kite/`.
+2. Copy `script.ts` from the bucket story. Change the `slug` to `kite`, then change the words and settings.
+3. To hear different voices first, run `voice/.venv/Scripts/python voice/make_samples.py kite`.
+4. Make the voice: `voice/.venv/Scripts/python voice/make_voice.py kite`.
+5. Draw your scenes in `src/stories/kite/scenes/`. Use the parts in `src/shared/`.
+6. Join the scenes in `src/stories/kite/index.tsx`, like the bucket story does.
+7. Add a `<Composition>` for the new story in `src/Root.tsx`.
+
+To add quiet music, put a file in `public/music/` and set `music` in the script file.
+
+## Folders
+
+| Folder | What is inside |
+|---|---|
+| `src/shared/` | The stick man, bucket, water, captions, camera and sounds. Every story can use them. |
+| `src/stories/bucket/` | The script and the 16 scenes of "The Bucket". |
+| `voice/` | The Python code for the voice, the word times and the sounds. |
+| `tools/` | A small tool that saves still pictures. |
+| `public/fonts/` | The font and its licence. |
+| `out/` | Finished videos (not on GitHub). |
+
+## Licence
+
+The **code** in this repository uses the [MIT licence](LICENSE). You may use, change and share it.
+
+The **story scripts and the videos are not covered** by the MIT licence. They belong to me, [emmaowusu294](https://github.com/emmaowusu294), and all rights are reserved. This means the story words in each `src/stories/*/script.ts` file, the finished videos, and pictures taken from them. Please do not copy or post them without asking me. Use the code to tell your own story instead.
+
+## Licences of the tools
+
+These tools and the font have their own licences. The MIT licence above does not change them.
+
+| Tool | Licence |
+|---|---|
+| [Remotion](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md) | Remotion License. Free for individuals, non-profits and companies with up to 3 employees. Bigger companies need a paid licence. |
+| [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | MIT |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) model and voices | Apache 2.0 |
+| espeak-ng and phonemizer (used by kokoro-onnx) | GPL 3.0 |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT |
+| [Poppins](https://fonts.google.com/specimen/Poppins) font | SIL Open Font License 1.1, see [`public/fonts/Poppins-OFL.txt`](public/fonts/Poppins-OFL.txt) |

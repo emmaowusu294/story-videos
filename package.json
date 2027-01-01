@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Vertical story videos with stick figures, an AI voice and word captions",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN README.md",
   "type": "module",
   "scripts": {
     "dev": "remotion studio",
