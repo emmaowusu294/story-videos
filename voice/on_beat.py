@@ -4,6 +4,7 @@ import re
 
 import numpy as np
 
+from flat import make_flat
 from speak import level, silence, soften, speak
 from word_times import find_word_times, simple
 
@@ -70,6 +71,10 @@ def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
     words, matched = find_word_times(whisper, sound_file, scene["voice"], len(draft) / rate)
     if script.get("exactWords"):
         skip_silence(draft, rate, words, script.get("keepSpoken", False))
+    for word in words:
+        # These words sound flat and bored.
+        if simple(word["text"]) in [simple(flat) for flat in scene.get("flat", [])]:
+            draft = make_flat(draft, rate, word["start"], word["end"] + 0.1)
 
     # Step 3: a comma before an on-beat word is a good place to cut, too.
     pieces = []  # (sound, its words, where it is in the draft, the shortest pause before it)

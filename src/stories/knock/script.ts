@@ -46,11 +46,8 @@ export const script: StoryScript = {
   // The same caption size as in "Spotlight".
   captionSize: 1.4,
 
-  // The voice reads "Mm" as two letters ("em em"). So we write down the real sound.
-  say: { "Mm.": "mˈmm." },
-
   scenes: [
-    { id: 1, still: 0, voice: 'Someone knocks on your door. Softly. "Look at this bird." You say, "Mm."' },
+    { id: 1, still: 0, flat: ["Nice"], voice: 'Someone knocks on your door. Softly. "Look at this bird." You say, "Nice."' },
     // First we hear the real knock on the beat, and one beat later the voice.
     { id: 2, still: 0.6, pauseBefore: 0.75, pauseAfter: 0.15, voice: 'Knock knock. "Guess what happened today." You say, "Later."' },
     { id: 3, still: 0.5, pauseBefore: 0.75, voice: "Knock knock. \"Have you eaten?\" You don't even look up." },

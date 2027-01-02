@@ -10,6 +10,7 @@ export type SceneScript = {
   orange?: string[]; // caption words about loss
   blue?: string[]; // caption words about water or "full"
   still?: number; // the best moment for a still picture (0 is the start, 1 is the end)
+  flat?: string[]; // words that sound flat and bored
   onBeat?: string[]; // words that must land on a beat of the music
   hide?: string[]; // words we do not caption, because they are already big on screen
 };

@@ -1,4 +1,4 @@
-// Scene 1: Someone knocks on your door. Softly. "Look at this bird." You say, "Mm."
+// Scene 1: Someone knocks on your door. Softly. "Look at this bird." You say, "Nice."
 // First we only see a hand that knocks. Then she looks in, and points at the blue bird.
 // He looks at his phone and does not turn around.
 import type { FC } from "react";
