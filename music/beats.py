@@ -1,4 +1,4 @@
-# The three beats. All melodies are our own.
+# The three fast beats. All melodies are our own. The soft beat D is in beat_soft.py.
 #
 # A beat is a list of bars. Every bar has a mood:
 #   "start" = only a few instruments
@@ -12,6 +12,7 @@
 # "stops" are extra moments of silence: (beat, how many beats).
 # A story can use its own list, so the same beat can fit any video.
 import instruments as play
+from beat_soft import beat_d
 from mixer import Track
 
 
@@ -323,4 +324,4 @@ def beat_c(moods, stops=()):
     return track.mix(room_seconds=0.7, duck=0.6)
 
 
-BEATS = {"a": beat_a, "b": beat_b, "c": beat_c}
+BEATS = {"a": beat_a, "b": beat_b, "c": beat_c, "d": beat_d}

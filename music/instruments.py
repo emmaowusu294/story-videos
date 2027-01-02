@@ -238,3 +238,40 @@ def boom(seconds=1.5):
     deep = slide(120, 38, seconds, 9) * np.exp(-t / 0.45)
     dust = noise(seconds, 100, 1800) * np.exp(-t / 0.12)
     return finish(drive(deep + 0.4 * dust, 2), 0.001, 0.1)
+
+
+# ---------- Soft instruments for the quiet beat ----------
+
+@lru_cache(maxsize=None)
+def felt_piano(note, seconds=3.0):
+    # A warm piano with soft felt between the hammers and the strings:
+    # few high overtones, a slow start, and a long ring.
+    hz = pitch(note)
+    t = clock(seconds)
+    sound = np.zeros(len(t))
+    for string in (0.9996, 1.0005):
+        for n in range(1, 11):
+            tone_hz = hz * string * n * np.sqrt(1 + 0.0003 * n * n)
+            size = abs(np.sin(np.pi * n / 7.4)) / n**1.5 / np.sqrt(1 + (tone_hz / 1900) ** 4)
+            fade = 1.5 / (1 + 0.45 * (n - 1)) * (260 / hz) ** 0.3
+            sound += size * np.sin(2 * np.pi * tone_hz * t) * np.exp(-t / fade)
+    felt = noise(seconds, 150, 700) * np.exp(-t / 0.014)
+    return finish(sound / np.max(np.abs(sound)) + 0.05 * felt, 0.006, 0.4)
+
+
+@lru_cache(maxsize=None)
+def round_bass(note, seconds):
+    # Like a double bass that is played with a finger. The overtones help small speakers.
+    hz = pitch(note)
+    t = clock(seconds)
+    sound = np.sin(2 * np.pi * hz * t) + 0.5 * np.sin(4 * np.pi * hz * t) * np.exp(-t / 0.35)
+    sound += 0.16 * np.sin(6 * np.pi * hz * t) * np.exp(-t / 0.15)
+    return finish(sound * np.exp(-t / (seconds * 0.7)), 0.012, 0.12)
+
+
+def brush(long=False):
+    # A wire brush on a drum: short is a soft tap, long is a slow circle.
+    seconds = 0.5 if long else 0.16
+    t = clock(seconds)
+    shape = np.sin(np.pi * t / seconds) ** 1.5 if long else np.minimum(t / 0.006, 1) * np.exp(-t / 0.04)
+    return finish(noise(seconds, 1400, 6500) * shape)

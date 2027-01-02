@@ -5,6 +5,7 @@ import type { FC } from "react";
 export type SceneScript = {
   id: number; // the scene number, starting at 1
   voice: string; // the exact words the voice says
+  pauseBefore?: number; // seconds of quiet before the voice starts
   pauseAfter?: number; // seconds of quiet after the voice (if it is not the normal pause)
   orange?: string[]; // caption words about loss
   blue?: string[]; // caption words about water or "full"
@@ -19,8 +20,11 @@ export type StoryScript = {
   voice: string; // the Kokoro voice name
   speed: number; // 1 is normal, smaller is slower
   voiceVolume?: number; // 1 is normal. A little less leaves space for loud effects
+  softVoice?: boolean; // true: a warmer voice with fewer sharp sounds
+  say?: Record<string, string>; // how a word sounds (in phonemes), if the voice reads it wrong
   normalPause: number; // seconds of quiet after most scenes
   exactWords?: boolean; // true: a word never starts in the silence before it
+  keepSpoken?: boolean; // true: a word that is followed by silence keeps its start (only with exactWords)
   captionSize?: number; // 1 is the normal caption size, 1.4 is 40% bigger
   bpm?: number; // the speed of the music. If it is set, every scene starts on a beat
   // You can add quiet music. Put the file in public/music/ and write, for example:
@@ -29,7 +33,9 @@ export type StoryScript = {
   music?: {
     file: string;
     volume: number;
-    beat?: "a" | "b" | "c";
+    beat?: "a" | "b" | "c" | "d";
+    gapDb?: number; // how loud the music is when nobody speaks (normal: -20)
+    voiceDb?: number; // how loud the music is under the voice (normal: -28)
     pickup?: number; // beats before the first full bar starts
     moods?: string[]; // one mood for every bar
     stops?: { at: number; beats: number }[]; // when the music is silent
@@ -65,7 +71,8 @@ export type SoundCue = {
   sound:
     | "drip" | "step-1" | "step-2" | "thud" | "pour"
     | "whoosh" | "key-1" | "key-2" | "key-3" | "swipe" | "pop" | "slam"
-    | "fridge-open" | "fridge-close";
+    | "fridge-open" | "fridge-close"
+    | "knock" | "bird" | "paper" | "plate" | "door";
   frame: number; // when it starts, counted from the start of the scene
   volume: number; // the voice is 1, so these stay small
   length?: number; // only for long sounds, such as pouring: how many frames

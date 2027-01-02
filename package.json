@@ -12,7 +12,8 @@
     "cover": "node tools/cover.mjs",
     "render:bucket": "remotion render the-bucket out/the-bucket.mp4",
     "render:intro": "remotion render intro out/intro.mp4",
-    "render:spotlight": "node tools/render.mjs spotlight"
+    "render:spotlight": "node tools/render.mjs spotlight",
+    "render:knock": "node tools/render.mjs knock"
   },
   "dependencies": {
     "@remotion/cli": "4.0.553",

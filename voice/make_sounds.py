@@ -1,6 +1,6 @@
 # Makes the simple sounds with maths: drip, two footsteps, pour, thud,
-# whoosh, key taps, swipe, pop, a heavy slam
-# and a fridge door.
+# whoosh, key taps, swipe, pop, a heavy slam, a fridge door,
+# and the soft ones: knock, bird, paper, plate and door.
 # No recordings are used. Run it with:  python voice/make_sounds.py
 import numpy as np
 import soundfile as sf
@@ -132,6 +132,59 @@ def fridge_close():
     return np.tanh(1.6 * bump) + 0.14 * glass
 
 
+def knock():
+    # A hand on a wooden door: a short hollow "tok" with a soft skin sound.
+    t = clock(0.3)
+    sound = tone(250, 172, 0.3, 0.05) + 0.6 * tone(420, 365, 0.3, 0.032) + 0.28 * tone(760, 690, 0.3, 0.016)
+    return sound + 0.25 * noise(0.3, 300, 1800) * np.exp(-t / 0.007)
+
+
+def bird():
+    # A small bird sings three short notes.
+    sound = np.zeros(int(0.62 * RATE))
+    for delay, low, high, size in [(0, 2500, 3500, 0.8), (0.15, 2900, 3900, 1), (0.34, 3300, 2600, 0.7)]:
+        t = clock(0.13)
+        way = t / 0.13
+        hz = low + (high - low) * way + 130 * np.sin(2 * np.pi * 34 * t)
+        note = np.sin(2 * np.pi * np.cumsum(hz) / RATE) * np.sin(np.pi * way) ** 2
+        at = int(delay * RATE)
+        sound[at : at + len(note)] += note * size
+    return sound
+
+
+def paper():
+    # A sheet that slides and bends: many tiny rustles.
+    seconds = 0.45
+    t = clock(seconds)
+    sound = 0.3 * noise(seconds, 1500, 6000) * np.sin(np.pi * t / seconds) ** 2
+    for _ in range(22):
+        at = random.uniform(0.02, 0.38)
+        late = np.maximum(t - at, 0)
+        sound += noise(seconds, 1800, 7000) * np.exp(-late / 0.008) * (t > at) * random.uniform(0.1, 0.5)
+    return sound
+
+
+def plate():
+    # A plate that is put down softly: a low bump and a little ring.
+    t = clock(0.5)
+    ring = sum(np.sin(2 * np.pi * hz * t) * np.exp(-t / fade) * size
+               for hz, fade, size in [(1310, 0.09, 0.3), (2240, 0.07, 0.24), (3470, 0.04, 0.12)])
+    return tone(210, 130, 0.5, 0.035) + ring
+
+
+def door():
+    # The handle clicks, and then the door moves slowly through the air.
+    seconds = 0.7
+    t = clock(seconds)
+    click = 0.5 * key_tap(480)
+    sound = 0.4 * noise(seconds, 120, 700) * np.exp(-(((t - 0.28) / 0.15) ** 2))
+    # A very quiet old hinge
+    hz = 300 + 70 * np.sin(2 * np.pi * 1.1 * t)
+    sound += 0.07 * np.sin(2 * np.pi * np.cumsum(hz) / RATE) * (0.5 + 0.5 * np.sin(2 * np.pi * 26 * t)) * np.exp(-(((t - 0.3) / 0.13) ** 2))
+    sound[: len(click)] += click
+    return sound
+
+
 def save(name, sound):
     sound = sound / np.max(np.abs(sound)) * 0.8
     # Very short fades at both ends, so there are no clicks.
@@ -157,4 +210,9 @@ if __name__ == "__main__":
     save("slam", slam())
     save("fridge-open", fridge_open())
     save("fridge-close", fridge_close())
+    save("knock", knock())
+    save("bird", bird())
+    save("paper", paper())
+    save("plate", plate())
+    save("door", door())
     print("The sounds are ready.")

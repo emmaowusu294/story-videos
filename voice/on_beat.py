@@ -4,7 +4,7 @@ import re
 
 import numpy as np
 
-from speak import level, silence, speak
+from speak import level, silence, soften, speak
 from word_times import find_word_times, simple
 
 SHORTEST_PAUSE = 0.12  # seconds between two sentences
@@ -25,7 +25,7 @@ def quietest(sound, rate, start, end):
     return (min(places, key=lambda i: np.sum(sound[i : i + size] ** 2)) + size / 2) / rate
 
 
-def skip_silence(sound, rate, words):
+def skip_silence(sound, rate, words, keep_spoken=False):
     # Sometimes the silence before a word is counted as a part of the word.
     # Then its caption comes too early. So we move the start to the real sound.
     size = int(0.01 * rate)
@@ -33,15 +33,18 @@ def skip_silence(sound, rate, words):
     for word in words:
         first, last = int(word["start"] * 100), min(int(word["end"] * 100) + 5, len(quiet))
         run = 0
+        spoken = 0  # how long we already hear the word itself
         for i in range(max(first - 5, 0), last):
             if quiet[i]:
                 run += 1
                 continue
             # 0.12 seconds of silence is a real pause, and not only a soft letter.
-            if run >= 12 and i > first:
+            # With "keep_spoken": if we already heard the word, this silence comes after it.
+            if run >= 12 and i > first and not (keep_spoken and spoken >= 8):
                 word["start"] = i / 100
                 word["end"] = max(word["end"], word["start"] + 0.1)
             run = 0
+            spoken += i >= first
 
 
 def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
@@ -49,10 +52,13 @@ def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
     wanted = [simple(word) for word in scene.get("onBeat", [])]
 
     # Step 1: speak every sentence alone, and make them all equally loud.
-    texts = re.split(r'(?<=[.?!])\s+', scene["voice"])
+    # A sentence can also end with a quotation mark.
+    texts = re.split(r'(?:(?<=[.?!])|(?<=[.?!]"))\s+', scene["voice"])
     parts = []
     for text in texts:
-        sound, rate = speak(kokoro, text, script["voice"], script["speed"])
+        sound, rate = speak(kokoro, text, script["voice"], script["speed"], script.get("say"))
+        if script.get("softVoice"):
+            sound = soften(sound, rate)
         parts.append(trim(sound, rate))
     loudness = level(np.concatenate(parts))
     parts = np.split(loudness, np.cumsum([len(p) for p in parts])[:-1])
@@ -63,7 +69,7 @@ def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
     write(sound_file, draft, rate)
     words, matched = find_word_times(whisper, sound_file, scene["voice"], len(draft) / rate)
     if script.get("exactWords"):
-        skip_silence(draft, rate, words)
+        skip_silence(draft, rate, words, script.get("keepSpoken", False))
 
     # Step 3: a comma before an on-beat word is a good place to cut, too.
     pieces = []  # (sound, its words, where it is in the draft, the shortest pause before it)
@@ -87,7 +93,8 @@ def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
         first += len(mine)
 
     # Step 4: give every piece its final place.
-    final = np.zeros(0, dtype=np.float32)
+    # The first sentence also gets the shortest pause, so we take it away here.
+    final = silence(max(scene.get("pauseBefore", 0) - SHORTEST_PAUSE, 0), rate)
     for part, mine, old_start, pause in pieces:
         # Take away the quiet edges first, so we can also make a pause shorter.
         loud = np.where(np.abs(part) > 0.012)[0]

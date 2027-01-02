@@ -56,7 +56,9 @@ def main():
     missing = len(voice) - music.shape[1]
     if missing > 0:
         music = np.pad(music, ((0, 0), (0, missing)))
-    music = put_under_voice(music, voice)
+    # A story can choose its own volumes. Soft instruments need a little more than drums.
+    levels = {name: plan[key] for name, key in (("gap_db", "gapDb"), ("voice_db", "voiceDb")) if key in plan}
+    music = put_under_voice(music, voice, **levels)
     path = PROJECT_DIR / "public" / "music" / plan["file"]
     save(path, music)
     print(f"{plan['file']} is ready: {music.shape[1] / RATE:.1f} seconds")

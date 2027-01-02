@@ -14,6 +14,8 @@ import { BucketStory } from "./stories/bucket";
 import { script as bucket } from "./stories/bucket/script";
 import { IntroStory } from "./stories/intro";
 import { script as intro } from "./stories/intro/script";
+import { KnockStory } from "./stories/knock";
+import { script as knock } from "./stories/knock/script";
 import { SpotlightStory } from "./stories/spotlight";
 import { script as spotlight } from "./stories/spotlight/script";
 
@@ -58,6 +60,20 @@ export const Root = () => (
       calculateMetadata={async () => {
         const timings = await loadTimings(spotlight.slug);
         return { props: { timings }, durationInFrames: totalLength(spotlight, timings) };
+      }}
+    />
+
+    <Composition
+      id="knock"
+      component={KnockStory}
+      width={VIDEO.width}
+      height={VIDEO.height}
+      fps={VIDEO.fps}
+      durationInFrames={1} // replaced below, like in The Bucket
+      defaultProps={{ timings: [] }}
+      calculateMetadata={async () => {
+        const timings = await loadTimings(knock.slug);
+        return { props: { timings }, durationInFrames: totalLength(knock, timings) };
       }}
     />
 

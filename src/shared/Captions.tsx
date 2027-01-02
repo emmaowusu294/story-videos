@@ -30,7 +30,7 @@ const makeGroups = (words: WordTime[], hide: string[], maxLetters: number) => {
     const letters = [...group, word].map((w) => w.text).join(" ").length;
     if (group.length >= MAX_WORDS || letters > maxLetters) finish();
     group.push(word);
-    if (/[.,?!]$/.test(word.text)) finish();
+    if (/[.,?!]"?$/.test(word.text)) finish();
   }
   finish();
   return groups;
@@ -83,7 +83,7 @@ export const Captions: FC<{ scene: SceneScript; words: WordTime[]; frame: number
       >
         {group.map((word, i) => (
           <tspan key={i} fill={colorOf(word.text)}>
-            {(i > 0 ? " " : "") + word.text.replace(/[.,]$/, "")}
+            {(i > 0 ? " " : "") + word.text.replace(/[.,]("?)$/, "$1").replace(/^"/, "“").replace(/"$/, "”")}
           </tspan>
         ))}
       </text>

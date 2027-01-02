@@ -12,6 +12,8 @@ Everything is free and runs on your own computer. There are no paid services and
 
 **"Spotlight".** Why we think that everybody looks at us. It plays in a small town at night.
 
+**"Knock".** Small ways we ask for attention, and what happens when nobody answers. It is slow, warm and a little sad.
+
 ## How it works
 
 1. Each story has one script file with all the words and settings.
@@ -55,6 +57,10 @@ voice/.venv/Scripts/python music/make_music.py intro
 # The same for "Spotlight"
 voice/.venv/Scripts/python voice/make_voice.py spotlight
 voice/.venv/Scripts/python music/make_music.py spotlight
+
+# The same for "Knock"
+voice/.venv/Scripts/python voice/make_voice.py knock
+voice/.venv/Scripts/python music/make_music.py knock
 ```
 
 The first time you make a voice, faster-whisper also downloads its own small model (about 150 MB).
@@ -79,13 +85,14 @@ node tools/stills.mjs the-bucket bucket
 npm run render:bucket
 npm run render:intro
 npm run render:spotlight
+npm run render:knock
 ```
 
-The finished videos are `out/the-bucket.mp4`, `out/intro.mp4` and `out/spotlight.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
+The finished videos are `out/the-bucket.mp4`, `out/intro.mp4`, `out/spotlight.mp4` and `out/knock.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
 
 ### Loudness
 
-`render:spotlight` uses `tools/render.mjs`. New videos should use it, too. It renders the video and then raises the finished sound as one, so the balance between voice, music and effects stays the same. A gentle limiter stops the sound from crackling. This step needs [FFmpeg](https://ffmpeg.org).
+`render:spotlight` and `render:knock` use `tools/render.mjs`. New videos should use it, too. It renders the video and then raises the finished sound as one, so the balance between voice, music and effects stays the same. A gentle limiter stops the sound from crackling. This step needs [FFmpeg](https://ffmpeg.org).
 
 The target is in `tools/sound-settings.mjs`: -14 LUFS, and no peak above -1 dBTP. To only measure a file:
 
@@ -132,11 +139,13 @@ To add quiet music, put a file in `public/music/` and set `music` in the script 
 
 ## Music made with code
 
-There are three beats in `music/beats.py`: A (quirky hip-hop), B (dark and sneaky) and C (high energy). To listen to them:
+There are three fast beats in `music/beats.py`: A (quirky hip-hop), B (dark and sneaky) and C (high energy). To listen to them:
 
 ```powershell
 voice/.venv/Scripts/python music/make_samples.py
 ```
+
+Beat D, in `music/beat_soft.py`, is slow and soft, with piano and brushes. "Knock" uses it.
 
 To use one in a story, look at `src/stories/intro/script.ts`:
 
@@ -158,7 +167,8 @@ Make the voice first, then run `music/make_music.py` with the name of the story.
 | `src/stories/bucket/` | The script and the 16 scenes of "The Bucket". |
 | `src/stories/intro/` | The script and the 6 scenes of "Intro". |
 | `src/stories/spotlight/` | The script and the 9 scenes of "Spotlight". |
-| `music/` | The beat maker: instruments, mixer and the three beats. |
+| `src/stories/knock/` | The script and the 10 scenes of "Knock". |
+| `music/` | The beat maker: instruments, mixer and the four beats. |
 | `voice/` | The Python code for the voice, the word times and the sounds. |
 | `tools/` | Small tools that render videos, set the loudness, and save still pictures, covers and the channel pictures. |
 | `public/fonts/` | The font and its licence. |
