@@ -24,7 +24,8 @@ export const FrontMan: FC<{
   tilt?: number; // tilts the head, in degrees
   nod?: number; // moves the head down, in pixels
   holding?: ReactNode; // something in the hand on the right side
-}> = ({ x, y, size = 1.35, scarf = true, hands = RESTING, tilt = 0, nod = 0, holding }) => {
+  feet?: [Point, Point]; // for dancing: the foot on the right side, then the left one
+}> = ({ x, y, size = 1.35, scarf = true, hands = RESTING, tilt = 0, nod = 0, holding, feet }) => {
   const arms = hands.map((hand, i) => {
     const side = i === 0 ? 1 : -1;
     const start = { x: side * 5, y: SHOULDER + 14 };
@@ -36,7 +37,16 @@ export const FrontMan: FC<{
     <g transform={`translate(${x} ${y}) scale(${size})`} strokeLinecap="round" strokeLinejoin="round" fill="none">
       <g stroke={COLORS.line} strokeWidth={BODY.line}>
         {/* Legs, feet and body */}
-        <path d={`M 0 ${HIP} L 25 -10 H 40 M 0 ${HIP} L -25 -10 H -40`} />
+        {feet ? (
+          feet.map((foot, i) => {
+            const side = i === 0 ? 1 : -1;
+            // The knees point away from the body, like the elbows.
+            const { joint, end } = findJoint({ x: 0, y: HIP }, { x: foot.x, y: foot.y - 10 }, BODY.leg + 4, side as 1 | -1);
+            return <path key={i} d={`M 0 ${HIP} L ${joint.x} ${joint.y} L ${end.x} ${end.y} h ${side * 15}`} />;
+          })
+        ) : (
+          <path d={`M 0 ${HIP} L 25 -10 H 40 M 0 ${HIP} L -25 -10 H -40`} />
+        )}
         <path d={`M 0 ${HIP} V ${SHOULDER - 14}`} />
       </g>
       <g transform={`translate(0 ${nod}) rotate(${tilt} 0 ${SHOULDER})`}>

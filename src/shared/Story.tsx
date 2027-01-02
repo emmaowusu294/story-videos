@@ -95,7 +95,7 @@ export const Story: FC<StoryProps & { script: StoryScript; scenes: StoryScene[] 
       {plans.map(({ scene, timing, start, length }) => (
         <Sequence key={scene.id} from={start} durationInFrames={length} name={`Scene ${scene.id}`}>
           <Audio src={staticFile(`audio/${script.slug}/${timing.file}`)} volume={script.voiceVolume ?? 1} />
-          <Captions scene={scene} words={timing.words} frame={frame - start} />
+          <Captions scene={scene} words={timing.words} frame={frame - start} size={script.captionSize} />
         </Sequence>
       ))}
     </AbsoluteFill>

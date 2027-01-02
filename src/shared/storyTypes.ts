@@ -20,6 +20,8 @@ export type StoryScript = {
   speed: number; // 1 is normal, smaller is slower
   voiceVolume?: number; // 1 is normal. A little less leaves space for loud effects
   normalPause: number; // seconds of quiet after most scenes
+  exactWords?: boolean; // true: a word never starts in the silence before it
+  captionSize?: number; // 1 is the normal caption size, 1.4 is 40% bigger
   bpm?: number; // the speed of the music. If it is set, every scene starts on a beat
   // You can add quiet music. Put the file in public/music/ and write, for example:
   // music: { file: "calm.mp3", volume: 0.08 }

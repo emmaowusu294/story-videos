@@ -11,7 +11,8 @@
     "brand": "node tools/brand.mjs",
     "cover": "node tools/cover.mjs",
     "render:bucket": "remotion render the-bucket out/the-bucket.mp4",
-    "render:intro": "remotion render intro out/intro.mp4"
+    "render:intro": "remotion render intro out/intro.mp4",
+    "render:spotlight": "node tools/render.mjs spotlight"
   },
   "dependencies": {
     "@remotion/cli": "4.0.553",

@@ -25,6 +25,25 @@ def quietest(sound, rate, start, end):
     return (min(places, key=lambda i: np.sum(sound[i : i + size] ** 2)) + size / 2) / rate
 
 
+def skip_silence(sound, rate, words):
+    # Sometimes the silence before a word is counted as a part of the word.
+    # Then its caption comes too early. So we move the start to the real sound.
+    size = int(0.01 * rate)
+    quiet = [np.sqrt(np.mean(sound[i : i + size] ** 2)) < 0.012 for i in range(0, len(sound) - size, size)]
+    for word in words:
+        first, last = int(word["start"] * 100), min(int(word["end"] * 100) + 5, len(quiet))
+        run = 0
+        for i in range(max(first - 5, 0), last):
+            if quiet[i]:
+                run += 1
+                continue
+            # 0.12 seconds of silence is a real pause, and not only a soft letter.
+            if run >= 12 and i > first:
+                word["start"] = i / 100
+                word["end"] = max(word["end"], word["start"] + 0.1)
+            run = 0
+
+
 def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
     beat = 60 / script["bpm"]
     wanted = [simple(word) for word in scene.get("onBeat", [])]
@@ -43,6 +62,8 @@ def speak_on_beat(kokoro, whisper, scene, script, sound_file, write):
     draft = np.concatenate([piece for part in parts for piece in (part, gap)])
     write(sound_file, draft, rate)
     words, matched = find_word_times(whisper, sound_file, scene["voice"], len(draft) / rate)
+    if script.get("exactWords"):
+        skip_silence(draft, rate, words)
 
     # Step 3: a comma before an on-beat word is a good place to cut, too.
     pieces = []  # (sound, its words, where it is in the draft, the shortest pause before it)

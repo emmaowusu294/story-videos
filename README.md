@@ -10,6 +10,8 @@ Everything is free and runs on your own computer. There are no paid services and
 
 **"Intro".** The first video on the channel. It is fast, and every cut lands on a beat of the music.
 
+**"Spotlight".** Why we think that everybody looks at us. It plays in a small town at night.
+
 ## How it works
 
 1. Each story has one script file with all the words and settings.
@@ -49,6 +51,10 @@ voice/.venv/Scripts/python voice/make_sounds.py
 # Make the voice for "Intro", and then its music (in this order)
 voice/.venv/Scripts/python voice/make_voice.py intro
 voice/.venv/Scripts/python music/make_music.py intro
+
+# The same for "Spotlight"
+voice/.venv/Scripts/python voice/make_voice.py spotlight
+voice/.venv/Scripts/python music/make_music.py spotlight
 ```
 
 The first time you make a voice, faster-whisper also downloads its own small model (about 150 MB).
@@ -72,9 +78,26 @@ node tools/stills.mjs the-bucket bucket
 ```powershell
 npm run render:bucket
 npm run render:intro
+npm run render:spotlight
 ```
 
-The finished videos are `out/the-bucket.mp4` and `out/intro.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
+The finished videos are `out/the-bucket.mp4`, `out/intro.mp4` and `out/spotlight.mp4`: 1080 x 1920, 30 frames per second, H.264 and AAC.
+
+### Loudness
+
+`render:spotlight` uses `tools/render.mjs`. New videos should use it, too. It renders the video and then raises the finished sound as one, so the balance between voice, music and effects stays the same. A gentle limiter stops the sound from crackling. This step needs [FFmpeg](https://ffmpeg.org).
+
+The target is in `tools/sound-settings.mjs`: -14 LUFS, and no peak above -1 dBTP. To only measure a file:
+
+```powershell
+node tools/loud.mjs out/intro.mp4
+```
+
+To render only a part of a video, write the frames and a name for the file:
+
+```powershell
+node tools/render.mjs spotlight 0-393 spotlight-part
+```
 
 ## Channel pictures
 
@@ -103,6 +126,7 @@ To add a cover, copy `src/stories/intro/cover.tsx` to your story folder, draw a 
 5. Draw your scenes in `src/stories/kite/scenes/`. Use the parts in `src/shared/`.
 6. Join the scenes in `src/stories/kite/index.tsx`, like the bucket story does.
 7. Add a `<Composition>` for the new story in `src/Root.tsx`.
+8. Add a command like `render:spotlight` in `package.json`.
 
 To add quiet music, put a file in `public/music/` and set `music` in the script file.
 
@@ -129,12 +153,14 @@ Make the voice first, then run `music/make_music.py` with the name of the story.
 |---|---|
 | `src/shared/` | The stick man, bucket, water, captions, camera and sounds. Every story can use them. |
 | `src/shared/effects/` | Camera shake, zoom punch, whip pan, impact ring, particles and big slamming words. |
+| `src/shared/town/` | The night town: houses, rooftops, street lamps, steps, spotlights, rooms and the crowd. |
 | `src/brand/` | The profile pictures and the banner for the channel. |
 | `src/stories/bucket/` | The script and the 16 scenes of "The Bucket". |
 | `src/stories/intro/` | The script and the 6 scenes of "Intro". |
+| `src/stories/spotlight/` | The script and the 9 scenes of "Spotlight". |
 | `music/` | The beat maker: instruments, mixer and the three beats. |
 | `voice/` | The Python code for the voice, the word times and the sounds. |
-| `tools/` | Small tools that save still pictures and the channel pictures. |
+| `tools/` | Small tools that render videos, set the loudness, and save still pictures, covers and the channel pictures. |
 | `public/fonts/` | The font and its licence. |
 | `out/` | Finished videos (not on GitHub). |
 

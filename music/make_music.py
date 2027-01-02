@@ -51,7 +51,12 @@ def main():
     stops = [(stop["at"] + early, stop["beats"]) for stop in plan.get("stops", [])]
     music = BEATS[plan["beat"]](plan["moods"], stops)
     music = music[:, round(early * 60 / script["bpm"] * RATE) :]
-    music = put_under_voice(music, whole_voice(story, script, timings))
+    voice = whole_voice(story, script, timings)
+    # If the music ends before the video, add silence. Without it, the music would start again.
+    missing = len(voice) - music.shape[1]
+    if missing > 0:
+        music = np.pad(music, ((0, 0), (0, missing)))
+    music = put_under_voice(music, voice)
     path = PROJECT_DIR / "public" / "music" / plan["file"]
     save(path, music)
     print(f"{plan['file']} is ready: {music.shape[1] / RATE:.1f} seconds")
